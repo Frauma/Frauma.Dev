@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<docs>
+
+  <member name="DevCommandAttribute">
+    <summary>
+    Turns a static method, public or private, into a <see cref="DevConsole"/> command.
+    </summary>
+    <remarks>
+    <para>The method signature is the command's syntax. Parameters can be <c>string</c>, <c>int</c>,
+    <c>float</c>, <c>bool</c>, an enum, or the nullable form of a value type. Parameters with a default
+    value are optional. A returned string is printed.</para>
+    <para>The assembly must reference <c>Frauma.Dev.Runtime</c> directly to be searched. Managed code
+    stripping keeps the method: the attribute derives from
+    <see cref="UnityEngine.Scripting.PreserveAttribute"/>, and
+    <see cref="UnityEngine.Scripting.RequireAttributeUsagesAttribute"/> keeps the attribute itself, which
+    the linker otherwise removes at the Medium and High levels.</para>
+    </remarks>
+  </member>
+
+  <member name="DevConsole">
+    <summary>
+    In-game command line, toggled with the key left of 1. Creates itself in the Editor and in
+    development builds, and does not exist in release builds.
+    </summary>
+    <remarks>
+    Input is read from the Input System rather than from IMGUI events, which players don't receive when
+    Active Input Handling is set to Input System Package only.
+    </remarks>
+  </member>
+
+  <member name="DevConsole.IsOpen">
+    <summary>
+    True while the input line is on screen. Always false in release builds.
+    </summary>
+  </member>
+
+  <member name="DevConsole.OnToggled">
+    <summary>
+    Raised with the new state when the console opens or closes.
+    </summary>
+    <remarks>
+    On close it is raised in the frame the closing key was pressed. Wait until <c>LateUpdate</c> to
+    unblock input that is polled with <c>wasPressedThisFrame</c>, or that key is read by the game too.
+    </remarks>
+  </member>
+
+  <member name="DevConsole.Log">
+    <summary>
+    Prints a line in the console output. Does nothing in release builds.
+    </summary>
+  </member>
+
+</docs>
