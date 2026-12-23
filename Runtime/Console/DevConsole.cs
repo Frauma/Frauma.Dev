@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using System.Text;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -17,6 +16,7 @@ namespace Frauma.Dev {
 			public float time;
 		}
 
+		private const char OpenChar = '/';
 		private const int MaxEntries = 100;
 		private const int MaxVisibleMatches = 10;
 		private const float VisibleSeconds = 6f;
@@ -46,9 +46,8 @@ namespace Frauma.Dev {
 		private readonly List<Entry> feed = new();
 
 		private Keyboard keyboard;
-		private bool toggleHeld;
-		private char toggleChar;
-		private bool deadKeyPending;
+		private bool openRequested;
+		private bool openKeyHeld;
 		private float repeatAt;
 
 		private string input = "";
@@ -104,7 +103,7 @@ namespace Frauma.Dev {
 			if (Keyboard.current != keyboard) SetKeyboard(Keyboard.current);
 			if (keyboard == null) return;
 
-			UpdateToggleKey();
+			UpdateOpenKey();
 			if (open) UpdateInput();
 		}
 
@@ -114,34 +113,26 @@ namespace Frauma.Dev {
 			if (keyboard != null) keyboard.onTextInput += OnTextInput;
 		}
 
-		private void UpdateToggleKey() {
-			var key = keyboard.backquoteKey;
-			if (key.wasPressedThisFrame) {
-				toggleHeld = true;
-				deadKeyPending = false;
-				SetOpen(!open);
+		private void UpdateOpenKey() {
+			if (openRequested) {
+				openRequested = false;
+				openKeyHeld = true;
+				SetOpen(true);
 			}
-			if (toggleHeld && !key.isPressed) {
-				toggleHeld = false;
-				// A dead key types nothing by itself, its accent arrives with the next key.
-				deadKeyPending = toggleChar == '\0';
-				toggleChar = '\0';
-			}
+			if (openKeyHeld && !keyboard.anyKey.isPressed) openKeyHeld = false;
 		}
 
-		// Runs during the Input System update, before Update.
+		// Runs during the Input System update, before Update. Opening on the character rather than on a
+		// key works on every layout: keyboard.slashKey is the US position, which types something else on many.
 		private void OnTextInput(char c) {
-			if (keyboard.backquoteKey.isPressed) {
-				if (toggleChar == '\0') toggleChar = c;
-				if (c == toggleChar) return;
+			if (!open) {
+				if (c == OpenChar) openRequested = true;
+				return;
 			}
-			else if (deadKeyPending) {
-				deadKeyPending = false;
-				c = c.ToString().Normalize(NormalizationForm.FormD)[0];
-				if (char.IsSymbol(c)) return;
-			}
+			// Repeats of the press that opened the console.
+			if (openKeyHeld && c == OpenChar) return;
 
-			if (open && !char.IsControl(c)) Insert(c.ToString());
+			if (!char.IsControl(c)) Insert(c.ToString());
 		}
 
 		private void SetOpen(bool value) {

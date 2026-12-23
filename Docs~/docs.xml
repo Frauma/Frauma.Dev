@@ -19,7 +19,7 @@
 
   <member name="DevConsole">
     <summary>
-    In-game command line, toggled with the key left of 1. Creates itself in the Editor and in
+    In-game command line, opened by typing / and closed with Escape or Enter. Creates itself in the Editor and in
     development builds, and does not exist in release builds.
     </summary>
     <remarks>

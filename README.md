@@ -17,9 +17,9 @@ Code in an assembly definition needs a reference to `Frauma.Dev.Runtime`.
 ## Console
 | Key | Action |
 | --- | --- |
-| `` ` `` (the key left of 1, on any layout) | Open or close |
+| `/` (the character, on any layout) | Open |
 | Enter | Run and close |
-| Escape | Close |
+| Escape | Close without running |
 | Tab | Complete, press again for the next match |
 | Up / Down | History |
 
